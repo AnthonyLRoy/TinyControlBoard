@@ -40,7 +40,7 @@ inline constexpr uint8_t k_commandPacketSize = k_headerSize + k_legacyPayloadSiz
 static_assert(k_libraryEntryMaxPayloadSize <= 255, "library-entry payload exceeds uint8_t range");
 static_assert(static_cast<int>(k_headerSize) + k_maxPayloadSize + 1 <= 255,
               "k_maxPacketSize would overflow uint8_t");
-// The BLE notify path (BleServer.cpp::notifyLibraryEntry) sends the library-entry fields
+// The BLE notify path (BleNotifications.cpp::notifyLibraryEntry) sends the library-entry fields
 // (without the UART header) as one GATT notification. CONFIG_BT_NIMBLE_ATT_PREFERRED_MTU=256
 // in sdkconfig caps the usable ATT payload at 256-3=253 bytes regardless of what the Android
 // side requests via requestMtu() — this assert stops a future field addition from silently

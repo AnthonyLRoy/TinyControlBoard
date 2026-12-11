@@ -283,7 +283,7 @@ void test_deserialize_message_library_entry_payload_with_art_hash()
 
 // Worst-case boundary: max-length name (55) + max-length album (40) + full hash (32) all present
 // at once — proves decodeLibraryEntry doesn't overrun its fixed buffers, and that the resulting
-// BLE notify payload (built the same way by BleServer.cpp::notifyLibraryEntry) stays within
+// BLE notify payload (built the same way by BleNotifications.cpp::notifyLibraryEntry) stays within
 // protocol::k_libraryEntryMaxPayloadSize (which is itself statically asserted to fit the BLE
 // ATT MTU headroom — see uartProtocol.hpp).
 void test_deserialize_message_library_entry_payload_max_lengths()

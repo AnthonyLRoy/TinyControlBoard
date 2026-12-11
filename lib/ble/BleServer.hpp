@@ -20,7 +20,7 @@ namespace ble
     ///   PLAYLIST_CMD   (WRITE | WRITE_NO_RESPONSE) — [cmdId_lo, cmdId_hi, name(UTF-8, variable)]
     ///   PLAYLIST_RESULT(READ  | NOTIFY)            — MSG_PLAYLIST_RESULT payload, pushed immediately
     ///
-    /// All NimBLE implementation details are confined to BleServer.cpp.
+    /// All NimBLE implementation details are confined to the lib/ble module.
     /// Call start() once after ControlBoard::init() succeeds.
     class BleServer
     {
