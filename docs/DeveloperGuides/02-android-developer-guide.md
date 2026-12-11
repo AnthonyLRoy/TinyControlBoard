@@ -3,6 +3,10 @@
 Document version 1.1 — 2026-11-08 — includes Android control availability behavior.
 App module: [android/TinyRemote/](../../android/TinyRemote/) (Gradle root project name `DanStreamer`, `applicationId com.tinycb.remote`).
 
+For the Android/Bluetooth application of MVVM, Singleton, Facade, Adapter,
+Observer, Repository, state, and queue patterns, see
+[10-design-patterns.md](10-design-patterns.md).
+
 ## 1. Overview
 
 The Android app is a native Kotlin control surface for the TinyControlBoard system. It

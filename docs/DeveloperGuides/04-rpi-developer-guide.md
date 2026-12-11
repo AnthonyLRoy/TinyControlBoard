@@ -5,6 +5,9 @@ Source: [scripts/rpi/](../../scripts/rpi/). Deployed to the Raspberry Pi under `
 (per repo layout under `scripts/rpi/home/antho/`) plus systemd unit files under
 `scripts/rpi/systemd/`.
 
+For the Python command registry, closure factory, external gateways, shared-state,
+and producer-consumer patterns, see [10-design-patterns.md](10-design-patterns.md).
+
 ## 1. Overview
 
 The Raspberry Pi 4 runs moOde Audio (Debian-based, MPD + web UI). Two always-on Python

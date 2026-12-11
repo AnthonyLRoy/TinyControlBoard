@@ -2,6 +2,10 @@
 
 Document version 1.0 — 2026-09-18 — describes commit `402f526` on branch `feature/library-improvements`.
 
+For the firmware's Command, Strategy, Factory, Facade, Singleton, state-machine,
+callback, queue, dependency-injection, RAII, and composition patterns, see
+[10-design-patterns.md](10-design-patterns.md).
+
 ## 1. Firmware Overview
 
 The ESP32-S3 firmware is the physical control layer of TinyControlBoard: it reads the

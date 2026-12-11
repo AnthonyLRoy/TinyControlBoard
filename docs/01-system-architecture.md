@@ -7,7 +7,9 @@ and audio-system diagrams.
 For implementation detail, use the focused references: [ESP32 firmware](DeveloperGuides/03-esp32-developer-guide.md),
 [Android app](DeveloperGuides/02-android-developer-guide.md), [Raspberry Pi services](DeveloperGuides/04-rpi-developer-guide.md),
 [communication protocol](DeveloperGuides/05-communication-protocol.md), and
-[hardware interface](DeveloperGuides/06-hardware-interface.md).
+[hardware interface](DeveloperGuides/06-hardware-interface.md). For the C++,
+Python, and Bluetooth/Android design-pattern inventory and change guidance, see
+[10-design-patterns.md](DeveloperGuides/10-design-patterns.md).
 
 ## 1. Introduction and Goals
 
