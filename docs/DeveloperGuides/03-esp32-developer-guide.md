@@ -33,7 +33,7 @@ for the Android app. It is written in C++17 against ESP-IDF, built via PlatformI
 ```
 lib/
   app/        — orchestration: ControlBoard, ActionProcessor, ActionFactory, input dispatch, button registry
-  ble/        — BleServer.{hpp,cpp} — NimBLE GATT peripheral
+  ble/        — NimBLE GATT peripheral (BleServer facade plus GATT, GAP, and notification modules)
   board/      — boardConfig.hpp (GPIO/timing/I2C/relay/indicator constants), boardButtonIds.hpp, boardIdentity.hpp
   hal/
     buttons/  — mcpInputHandler.{hpp,cpp} — MCP23018 I2C GPIO expander driver
@@ -119,7 +119,7 @@ configuration).
 | `action_task` | Drains the button/rotary event queue, drives `ActionProcessor` | `lib/app/ButtonEventQueue.cpp` | 4096 | 5 | unpinned |
 | `uart_rx_task` | Drains UART RX bytes, reassembles framed packets | `lib/hal/uart/uartRxPump.cpp` | 4096 | 10 | unpinned |
 | `heartbeat_task` | Polls elapsed time since last UART RX, fires timeout callback | `lib/hal/uart/heartbeatMonitor.cpp` | 4096 | 5 | unpinned |
-| `ble_status` | Polls system/library/playlist state and pushes BLE notifications | `lib/ble/BleServer.cpp` | 4096 | 3 | unpinned |
+| `ble_status` | Polls system status/now-playing/progress state and pushes BLE notifications | `lib/ble/BleNotifications.cpp` | 4096 | 3 | unpinned |
 | `LED_Task` | Drains a 1-deep status-LED command queue | `lib/indicators/statusLed.cpp` | 4096 | 5 | unpinned |
 | `boot_diag_leds` (flash task) | Flashes boot-diagnostic LEDs on failure | `lib/indicators/BootDiagnosticLeds.cpp` | 2048 | `tskIDLE_PRIORITY + 1` | unpinned |
 | `mcp_int_task` | Reads MCP23018 registers on GPIO interrupt, decodes button/rotary state | `lib/hal/buttons/mcpInputHandler.cpp` | 4096 | 10 | unpinned |
@@ -139,6 +139,24 @@ graph LR
     AP --> LedQueue[LED_Task queue]
     AP --> BleTask[ble_status task]
 ```
+
+### BLE module responsibilities
+
+The public firmware interface remains [`BleServer.hpp`](../../lib/ble/BleServer.hpp):
+`BleServer::start()` wires the application callbacks, while `notifyLibraryEntry()` and
+`notifyPlaylistResult()` provide the push-only UART-to-BLE entry points. NimBLE details
+are divided by responsibility:
+
+| Module | Responsibility |
+|---|---|
+| `BleServer.cpp` | NimBLE host/service initialization and the public `BleServer::start()` facade |
+| `BleGatt.cpp` | GATT UUIDs, characteristic table, access callbacks, and subscription state updates |
+| `BleGap.cpp` | Advertising, address selection, connection/disconnection handling |
+| `BleNotifications.cpp` | Notification encoding, coherent state snapshots, immediate pushes, and the `ble_status` poll task |
+| `BleServerInternal.hpp` | Private shared context and cross-module declarations; not an application-facing API |
+
+All `lib/ble/*.cpp` files are included automatically by the source glob in
+`src/CMakeLists.txt`.
 
 ## 7. UART
 

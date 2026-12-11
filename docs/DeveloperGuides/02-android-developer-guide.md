@@ -279,7 +279,7 @@ sequenceDiagram
 | Config value | Where stored | Notes |
 |---|---|---|
 | moOde host IP/hostname | `SharedPreferences` via `MoodeSettings` (default `192.168.0.10`) | User-editable via a dialog on `MainActivity`; used only by `CoverArtFetcher`/`ThumbnailFetcher` |
-| BLE service/characteristic UUIDs | Hardcoded constants in `BleUuids.kt` | Must match `lib/ble/BleServer.cpp` on the firmware side |
+| BLE service/characteristic UUIDs | Hardcoded constants in `BleUuids.kt` | Must match `lib/ble/BleGatt.cpp` on the firmware side |
 | Cleartext HTTP | `android:usesCleartextTraffic="true"` in `AndroidManifest.xml` | Needed because moOde's HTTP endpoints are plain HTTP on the home LAN |
 
 No secrets, API keys, or credentials were found in the Android source at this commit.
