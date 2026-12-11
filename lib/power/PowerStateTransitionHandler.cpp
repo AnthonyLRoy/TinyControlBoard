@@ -9,9 +9,9 @@
 namespace controlSystem
 {
 
-    PowerStateTransitionHandler::PowerStateTransitionHandler(transport::uart::UartTransport &rSerial,
-                                                             RelayController &rRelayController,
-                                                             RpiBootManager &rRpiBootManager,
+    PowerStateTransitionHandler::PowerStateTransitionHandler(IUartCommandSink &rSerial,
+                                                             IRelayController &rRelayController,
+                                                             IRpiBootLifecycle &rRpiBootManager,
                                                              SystemState &rSystemState,
                                                              IActivityStatusSink *p_activitySink)
         : mr_serial(rSerial),

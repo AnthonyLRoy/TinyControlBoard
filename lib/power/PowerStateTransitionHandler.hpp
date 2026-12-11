@@ -4,7 +4,7 @@
 #include "power/RelayController.hpp"
 #include "power/RPIBootManager.hpp"
 #include "power/powerState.hpp"
-#include "hal/uart/serial.hpp"
+#include "app/ActionUartDispatcher.hpp"
 #include "indicators/activityStatus.hpp"
 #include "app/SystemState.hpp"
 
@@ -14,9 +14,9 @@ namespace controlSystem
     {
     public:
         // Creates the power-state machine with references to serial, relays, boot tracking, and status sinks.
-        PowerStateTransitionHandler(transport::uart::UartTransport &rSerial,
-                                    RelayController &rRelayController,
-                                    RpiBootManager &rRpiBootManager,
+        PowerStateTransitionHandler(IUartCommandSink &rSerial,
+                                    IRelayController &rRelayController,
+                                    IRpiBootLifecycle &rRpiBootManager,
                                     SystemState &rSystemState,
                                     IActivityStatusSink *p_activitySink = nullptr);
 
@@ -37,9 +37,9 @@ namespace controlSystem
         // Updates the board state and LED indicators so remote clients see the current power transition.
         void publishPowerState(ControlBoardPowerState state);
 
-        transport::uart::UartTransport &mr_serial;
-        RelayController &mr_relayController;
-        RpiBootManager &mr_rpiBootManager;
+        IUartCommandSink &mr_serial;
+        IRelayController &mr_relayController;
+        IRpiBootLifecycle &mr_rpiBootManager;
         SystemState &mr_systemState;
         IActivityStatusSink *mp_activitySink;
 

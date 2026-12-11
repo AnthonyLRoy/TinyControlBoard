@@ -1,7 +1,9 @@
 #include "app/ControlBoardActionRegistry.hpp"
 
 #include "input/actions/actionTemplates.hpp"
+#include "app/ActionCommandRoutingPolicy.hpp"
 #include "protocol/uartProtocol.hpp"
+#include <array>
 #include <memory>
 
 namespace controlSystem
@@ -42,11 +44,53 @@ namespace controlSystem
             { controlBoardButtons::k_rotaryEventRight, ActionSourceType::Rotary,  CMD_ROTARY_ACTION,   CMD_NO_ACTION,        LedPolicy::None      },
             { controlBoardButtons::k_cycleBrightness,  ActionSourceType::Simple,  CMD_CYCLE_BRIGHTNESS,CMD_NO_ACTION,        LedPolicy::Momentary },
         };
+
+        constexpr bool isKnownRoute(CommandId command)
+        {
+            const auto route = classifyCommand(command, ControlBoardPowerState::ON);
+            return route != ActionCommandRoute::None &&
+                   route != ActionCommandRoute::IgnoreWhileNotOn;
+        }
     } // namespace
 
-    // Builds the button-to-action mapping for the board from the static registration table and owned action sources.
-    void ControlBoardActionRegistry::populate(ControlBoardInputDispatcher::ActionMap &rActionMap)
+    bool ControlBoardActionRegistry::validateRegistrationTable()
     {
+        if (sizeof(k_buttons) / sizeof(k_buttons[0]) != controlBoardButtons::k_count)
+            return false;
+
+        std::array<bool, controlBoardButtons::k_count> registered{};
+        for (const auto &registration : k_buttons)
+        {
+            if (registration.buttonId >= controlBoardButtons::k_count ||
+                registered[registration.buttonId] ||
+                !isKnownRoute(registration.cmd1))
+            {
+                return false;
+            }
+
+            if (registration.type == ActionSourceType::Toggle &&
+                !isKnownRoute(registration.cmd2))
+            {
+                return false;
+            }
+
+            registered[registration.buttonId] = true;
+        }
+
+        for (const bool isRegistered : registered)
+        {
+            if (!isRegistered)
+                return false;
+        }
+        return true;
+    }
+
+    // Builds the button-to-action mapping for the board from the static registration table and owned action sources.
+    bool ControlBoardActionRegistry::populate(ControlBoardInputDispatcher::ActionMap &rActionMap)
+    {
+        if (!validateRegistrationTable())
+            return false;
+
         m_ownedActions.clear();
         m_ownedActions.reserve(controlBoardButtons::k_count);
 
@@ -87,6 +131,7 @@ namespace controlSystem
             rActionMap[reg.buttonId] = {action.get(), reg.ledPolicy};
             m_ownedActions.push_back(std::move(action));
         }
+        return true;
     }
 
     // Resets any persistent state kept by the owned action sources so the board starts a clean cycle after sleep.

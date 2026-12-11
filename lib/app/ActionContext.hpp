@@ -3,9 +3,7 @@
 #include "app/ActionUartDispatcher.hpp"
 #include "power/PowerStateTransitionHandler.hpp"
 #include "power/RelayController.hpp"
-#include "hal/uart/serial.hpp"
 #include "app/SystemState.hpp"
-#include "indicators/powerLed.hpp"
 #include "indicators/monitorBrightnessController.hpp"
 
 namespace controlSystem
@@ -17,10 +15,9 @@ namespace controlSystem
     {
         ActionUartDispatcher                    &uartDispatcher;
         PowerStateTransitionHandler             &powerHandler;
-        RelayController                         &relayController;
-        transport::uart::UartTransport          &serial;
+        IRelayController                        &relayController;
+        IUartCommandSink                        &serial;
         SystemState                             &systemState;
-        indicators::PowerLed                    &powerLed;
-        indicators::MonitorBrightnessController &brightnessController;
+        indicators::IMonitorBrightnessController &brightnessController;
     };
 }

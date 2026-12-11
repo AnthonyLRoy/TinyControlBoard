@@ -7,7 +7,14 @@
 
 namespace controlSystem
 {
-    class RpiBootManager
+    struct IRpiBootLifecycle
+    {
+        virtual ~IRpiBootLifecycle() = default;
+        virtual bool waitForRpiToBoot(uint32_t timeoutMs) = 0;
+        virtual bool waitForRpiShutdown(uint32_t timeoutMs) = 0;
+    };
+
+    class RpiBootManager : public IRpiBootLifecycle
     {
     public:
         // Creates the boot monitor that tracks Raspberry Pi startup and shutdown acknowledgement.
@@ -20,9 +27,9 @@ namespace controlSystem
         // Marks the Raspberry Pi as timed out and signals the boot watchdog path.
         void handleHeartbeatTimeout();
         // Waits until the Raspberry Pi heartbeat confirms the board has finished booting.
-        bool waitForRpiToBoot(uint32_t timeoutMs = 60000);
+        bool waitForRpiToBoot(uint32_t timeoutMs = 60000) override;
         // Waits until the Raspberry Pi signals a clean shutdown before continuing power-down.
-        bool waitForRpiShutdown(uint32_t timeoutMs = 60000);
+        bool waitForRpiShutdown(uint32_t timeoutMs = 60000) override;
 
     private:
         EventGroupHandle_t mp_rpiBootEventGroup = nullptr;

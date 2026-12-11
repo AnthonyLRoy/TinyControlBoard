@@ -43,6 +43,26 @@ and [communication protocol](05-communication-protocol.md).
 | **RAII / deterministic resource ownership** — C++ language idiom | **C++:** `ButtonEventQueue` owns its FreeRTOS queue/task and cleans them in `stop()`/its destructor; smart pointers own action/process components; transport and relay lifetimes are centralized; **Python:** `try/finally` closes serial and GPIO resources in service entry points. | Resource lifetime is tied to an owning scope/object. Destructors and cleanup blocks release queues, tasks, sockets, UART, and GPIO state. Python cleanup is explicit rather than C++ RAII. | [C++ RAII](https://en.cppreference.com/w/cpp/language/raii) |
 | **Composition Root / bootstrap wiring** — architectural pattern | **C++:** [`main.cpp`](../../src/main.cpp), [`ControlBoard::init`](../../lib/app/ControlBoard.cpp), and [`ControlBoardBootstrap`](../../lib/app/ControlBoardBootstrap.cpp); **Android:** application activities obtain the shared graph through `BoardBleManagerHolder` and `MainViewModel`. | Application composition is concentrated near startup: concrete transports, relays, callbacks, processors, and dispatchers are wired there. Most business components receive interfaces/references rather than constructing the full object graph. | [Composition Root](https://blog.ploeh.dk/2011/07/28/CompositionRoot/) |
 
+### Current injectable firmware boundaries
+
+The firmware keeps concrete ESP-IDF resources in production while exposing narrow
+interfaces at command and power-handler boundaries:
+
+- `IUartCommandSink` receives command/message writes; action execution and power
+  sequencing do not depend on the concrete UART singleton.
+- `IRelayController` contains only relay and DAC operations used by handlers.
+- `IRpiBootLifecycle` exposes only boot and shutdown waits.
+- `IUInt8Storage` is injected into `RelayController` for deterministic DAC-state
+  tests; `NvsStorage` remains the production implementation.
+- `ITaskDelay` is optionally injected into `RelayController`; production falls
+  back to `vTaskDelay`.
+- `IMonitorBrightnessController` is the action-facing brightness interface.
+
+`ControlBoardActionRegistry::validateRegistrationTable()` runs before hardware
+startup and again before population. It rejects missing/duplicate button IDs and
+unroutable commands. `scripts/validate_protocol_ids.py`, registered with the
+host CTest suite, checks C++ command IDs against the Python and Android mirrors.
+
 ## Cross-language application of the patterns
 
 ### C++ firmware
@@ -85,7 +105,10 @@ putting Android or ESP32 transport details into playback/library logic.
 The Bluetooth path intentionally combines several patterns:
 
 - `BleServer` is the firmware-side BLE facade over NimBLE.
-- `BoardBleManager` is the Android-side BLE facade/mediator over Android GATT.
+- `BoardBleManager` remains the Android-side BLE orchestration facade and
+  protocol/state mediator. `BleGattClient` coordinates GATT callbacks while
+  `BleScanner`, `GattSession`, and `GattOperationQueue` own scanning, active
+  connection state, and serialized GATT operations respectively.
 - BLE GATT notifications and Android `StateFlow` expose observer-style updates.
 - `ConnectionState` and its manager encode a connection state machine.
 - `BleProtocol`, models, and binary buffers are DTO/translation boundaries.

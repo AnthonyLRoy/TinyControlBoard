@@ -26,3 +26,11 @@ target_include_directories(tiny_control_board_host_tests PRIVATE
 )
 
 add_test(NAME tiny_control_board_host_tests COMMAND tiny_control_board_host_tests)
+
+find_package(Python3 COMPONENTS Interpreter)
+if(Python3_Interpreter_FOUND)
+    add_test(
+        NAME validate_protocol_ids
+        COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/../scripts/validate_protocol_ids.py
+    )
+endif()

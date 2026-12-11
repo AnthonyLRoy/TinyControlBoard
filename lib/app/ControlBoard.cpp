@@ -19,6 +19,12 @@ namespace controlSystem
     {
         ESP_LOGI(k_logTag, "Starting ControlBoard init...");
 
+        if (!ControlBoardActionRegistry::validateRegistrationTable())
+        {
+            ESP_LOGE(k_logTag, "Button action registration table is invalid");
+            return false;
+        }
+
         bootstrap::prepareStartupIndicators();
         initNvs();
         initTransport();
@@ -51,7 +57,12 @@ namespace controlSystem
             return false;
         }
 
-        m_actionRegistry.populate(mp_buttonActions);
+        if (!m_actionRegistry.populate(mp_buttonActions))
+        {
+            ESP_LOGE(k_logTag, "Button action registration table is invalid");
+            indicators::getBootDiagnosticLeds().firmwareInitFailed();
+            return false;
+        }
         bootstrap::finalizeStartupIndicators();
         if (!mp_responseProcessor->triggerInitialPowerOn())
         {

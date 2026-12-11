@@ -924,9 +924,22 @@ void test_power_state_transition_policy_selects_deep_sleep_for_long_press()
 
 void test_power_state_transition_policy_returns_none_for_non_on_intermediate_states()
 {
-    expect_true(controlSystem::evaluatePowerTransition(ControlBoardPowerState::TURNING_ON, 100) ==
-                    controlSystem::PowerTransitionAction::None,
-                "Intermediate states should not trigger a transition");
+    const ControlBoardPowerState intermediateStates[] = {
+        ControlBoardPowerState::SHUTTING_DOWN,
+        ControlBoardPowerState::TURNING_ON,
+        ControlBoardPowerState::GOING_TO_SLEEP,
+        ControlBoardPowerState::GOING_INTO_DEEP_SLEEP,
+    };
+
+    for (const auto state : intermediateStates)
+    {
+        expect_true(controlSystem::evaluatePowerTransition(state, 0) ==
+                        controlSystem::PowerTransitionAction::None,
+                    "Intermediate states should not trigger a transition");
+        expect_true(controlSystem::evaluatePowerTransition(state, UINT16_MAX) ==
+                        controlSystem::PowerTransitionAction::None,
+                    "Intermediate states should ignore release duration");
+    }
 }
 
 void test_action_command_routing_policy_handles_pre_on_routes()
@@ -1191,6 +1204,24 @@ void test_action_registry_populates_every_button_with_expected_policy()
                 "Both rotary directions should share one action source");
 }
 
+void test_action_registry_validates_complete_unique_routable_configuration()
+{
+    expect_true(controlSystem::ControlBoardActionRegistry::validateRegistrationTable(),
+                "Button registry should provide one recognized action for every button");
+
+    controlSystem::ControlBoardInputDispatcher::ActionMap actionMap{};
+    controlSystem::ControlBoardActionRegistry registry;
+    expect_true(registry.populate(actionMap), "Valid registration table should populate");
+
+    std::vector<actions::IActionSource *> sources;
+    for (const auto &config : actionMap)
+    {
+        sources.push_back(config.action);
+    }
+    expect_equal(static_cast<size_t>(controlSystem::controlBoardButtons::k_count), sources.size(),
+                 "Registration map should preserve the complete button count");
+}
+
 void test_action_registry_maps_simple_toggle_and_rotary_commands()
 {
     controlSystem::ControlBoardInputDispatcher::ActionMap actionMap{};
@@ -1361,6 +1392,7 @@ int main()
         {"test_heartbeat_watchdog_does_not_refire_until_next_window_elapses", test_heartbeat_watchdog_does_not_refire_until_next_window_elapses},
         {"test_heartbeat_watchdog_notify_rx_updates_last_rx_time", test_heartbeat_watchdog_notify_rx_updates_last_rx_time},
         {"test_action_registry_populates_every_button_with_expected_policy", test_action_registry_populates_every_button_with_expected_policy},
+        {"test_action_registry_validates_complete_unique_routable_configuration", test_action_registry_validates_complete_unique_routable_configuration},
         {"test_action_registry_maps_simple_toggle_and_rotary_commands", test_action_registry_maps_simple_toggle_and_rotary_commands},
         {"test_action_registry_reset_states_restores_toggle_actions", test_action_registry_reset_states_restores_toggle_actions},
         {"test_action_factory_creates_expected_action_types_and_preserves_release_time", test_action_factory_creates_expected_action_types_and_preserves_release_time},

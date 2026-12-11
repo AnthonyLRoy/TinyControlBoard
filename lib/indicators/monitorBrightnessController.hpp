@@ -10,7 +10,17 @@
 
 namespace indicators
 {
-    class MonitorBrightnessController
+    struct IMonitorBrightnessController
+    {
+        virtual ~IMonitorBrightnessController() = default;
+        virtual void setBrightnessUp(int levels) = 0;
+        virtual void setBrightnessDown(int levels) = 0;
+        virtual void toggleDisplayOffOn() = 0;
+        virtual void clearDisplayOffMode() = 0;
+        virtual void cycleBrightness() = 0;
+    };
+
+    class MonitorBrightnessController : public IMonitorBrightnessController
     {
     public:
         // Stores the monitor backlight pin and PWM channel for deferred initialization.
@@ -32,24 +42,24 @@ namespace indicators
         // Sets and persists the monitor brightness level.
         void setBrightness(int brightness);
         // Raises brightness by the requested number of levels.
-        void setBrightnessUp(int levels = 1);
+        void setBrightnessUp(int levels = 1) override;
         // Lowers brightness by the requested number of levels.
-        void setBrightnessDown(int levels = 1);
+        void setBrightnessDown(int levels = 1) override;
         // Blanks or restores the monitor backlight without changing the selected brightness level.
         void setBlanked(bool blanked);
         // Reports whether the monitor backlight is currently blanked.
         bool isBlanked() const { return m_blanked; }
         // Toggles display-off mode, saving or restoring the selected brightness.
-        void toggleDisplayOffOn();
+        void toggleDisplayOffOn() override;
         // Clears display-off mode and restores the saved brightness before a power transition.
-        void clearDisplayOffMode();
+        void clearDisplayOffMode() override;
         // Reports whether the display-off toggle mode is active.
         bool isDisplayOffActive() const { return m_displayOffActive; }
 
         // Applies a signed brightness-level change within the supported range.
         void changeBrightnessLevel(int change);
         // Advances to the next brightness level, wrapping to the first level.
-        void cycleBrightness();
+        void cycleBrightness() override;
 
     private:
         support::NvsStorage m_nvsStorage{"brightness"};

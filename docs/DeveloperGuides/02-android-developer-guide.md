@@ -117,6 +117,13 @@ an earlier bug where each Activity got its own disconnected `BoardBleManager` (s
 `/memories/repo/wifi-remote-android-plan.md` for the historical bug writeup; not
 reproduced here since it predates the current architecture).
 
+`BleGattClient` is the low-level transport coordinator inside the BLE layer.
+`BleScanner` owns filtered discovery, `GattSession` owns the active GATT and
+resolved characteristic handles, and `GattOperationQueue` owns API-specific
+read/write behavior and serializes CCCD setup, command writes, and fallback
+reads. `BoardBleManager` retains application policy, reconnect/timeout decisions,
+protocol parsing, pending library-command handling, and public `StateFlow` state.
+
 ## 5. Application Startup
 
 1. `ScanActivity` is the launcher Activity (`MAIN`/`LAUNCHER` intent filter).

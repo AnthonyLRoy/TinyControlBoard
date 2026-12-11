@@ -4,6 +4,13 @@
 
 namespace support
 {
+    struct IUInt8Storage
+    {
+        virtual ~IUInt8Storage() = default;
+        virtual bool readUInt8(const char *key, uint8_t &out) const = 0;
+        virtual bool writeUInt8(const char *key, uint8_t value) = 0;
+    };
+
     /**
      * Lightweight wrapper around the ESP-IDF NVS (non-volatile storage) API.
      * Each instance is bound to one NVS namespace; read/write methods operate
@@ -19,7 +26,7 @@ namespace support
      * if the NVS partition is unavailable.  Callers should write a default
      * value in that case.
      */
-    class NvsStorage
+    class NvsStorage : public IUInt8Storage
     {
     public:
         // Creates a storage wrapper bound to a single NVS namespace name.
@@ -31,9 +38,9 @@ namespace support
         bool writeInt8 (const char* key, int8_t    value);
 
         // Reads an 8-bit unsigned integer from the NVS namespace.
-        bool readUInt8 (const char* key, uint8_t&  out) const;
+        bool readUInt8 (const char* key, uint8_t&  out) const override;
         // Writes an 8-bit unsigned integer to the NVS namespace.
-        bool writeUInt8(const char* key, uint8_t   value);
+        bool writeUInt8(const char* key, uint8_t   value) override;
 
         // Reads a 16-bit signed integer from the NVS namespace.
         bool readInt16 (const char* key, int16_t&  out) const;

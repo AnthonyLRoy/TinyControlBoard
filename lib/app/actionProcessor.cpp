@@ -44,9 +44,9 @@ namespace controlSystem
         mp_serialUartCommandSink = std::make_unique<SerialUartCommandSink>(mr_serial);
         mp_actionUartDispatcher = std::make_unique<ActionUartDispatcher>(*mp_serialUartCommandSink);
         mp_rpiBootManager = std::make_unique<RpiBootManager>();
-        mp_relayController = std::make_unique<RelayController>(mr_serial, mr_relays);
+        mp_relayController = std::make_unique<RelayController>(mr_relays);
         mp_powerStateTransitionHandler = std::make_unique<PowerStateTransitionHandler>(
-            mr_serial,
+            *mp_serialUartCommandSink,
             *mp_relayController,
             *mp_rpiBootManager,
             mr_systemState,
@@ -71,9 +71,8 @@ namespace controlSystem
             *mp_actionUartDispatcher,
             *mp_powerStateTransitionHandler,
             *mp_relayController,
-            mr_serial,
+            *mp_serialUartCommandSink,
             mr_systemState,
-            indicators::getPowerLed(),
             indicators::getMonitorBrightnessController()
         };
 
